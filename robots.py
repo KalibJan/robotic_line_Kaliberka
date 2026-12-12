@@ -80,4 +80,57 @@ class Robot(ABC):
             self.stav = "čeká"
 
         return zpravy
+
+class Welder(Robot):
+    """Svářeč - svaří plechy dveří."""
+
+    def __init__(self, cas_predni, cas_zadni, porucha, doba_opravy):
+        # super() zavolá konstruktor třídy Robot; svářeč bere jen surové dveře
+        super().__init__("Svářeč", "surový", cas_predni, porucha, doba_opravy)
+        self.cas_predni = cas_predni
+        self.cas_zadni = cas_zadni
+
+    def cas_prace(self, dil):
+        # přepisuje metodu z Robota: přední dveře jsou větší -> svařují se déle
+        if dil.druh == "přední":
+            return self.cas_predni
+        return self.cas_zadni
+
+    def process(self, dil):
+        dil.stav = "svařený"
+
+
+class Painter(Robot):
+    """Lakovna - nalakuje svařené dveře."""
+
+    def __init__(self, cas_cyklu, porucha, doba_opravy):
+        super().__init__("Lakovna", "svařený", cas_cyklu, porucha, doba_opravy)
+
+    def process(self, dil):
+        dil.stav = "nalakovaný"
+
+
+class Assembler(Robot):
+    """Montér - namontuje panty a zámek."""
+
+    def __init__(self, cas_cyklu, porucha, doba_opravy):
+        super().__init__("Montér", "nalakovaný", cas_cyklu, porucha, doba_opravy)
+
+    def process(self, dil):
+        dil.stav = "smontovaný"
+
+
+class Inspector(Robot):
+    """Kontrola - dveře pustí jako hotové, nebo vyřadí jako zmetek."""
+
+    def __init__(self, cas_cyklu, zmetkovitost, porucha, doba_opravy):
+        super().__init__("Kontrola", "smontovaný", cas_cyklu, porucha, doba_opravy)
+        self.zmetkovitost = zmetkovitost  # pravděpodobnost zmetku (0 až 1), 0.10 = 10 %
+
+    def process(self, dil):
+        # náhodně rozhodne, jestli jsou dveře zmetek
+        if random.random() < self.zmetkovitost:
+            dil.stav = "zmetek"
+        else:
+            dil.stav = "hotový"
     
